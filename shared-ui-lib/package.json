@@ -1,0 +1,49 @@
+{
+  "name": "shared-ui-lib",
+  "version": "1.0.0",
+  "description": "Shared UI component library for FluxDev portals",
+  "main": "src/components/index.ts",
+  "types": "src/components/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/components/index.ts",
+      "default": "./src/components/index.ts"
+    },
+    "./card": {
+      "types": "./src/components/Card.tsx",
+      "default": "./src/components/Card.tsx"
+    },
+    "./portal-drawer": {
+      "types": "./src/components/PortalDrawer.tsx",
+      "default": "./src/components/PortalDrawer.tsx"
+    },
+    "./portal-header": {
+      "types": "./src/components/PortalHeader.tsx",
+      "default": "./src/components/PortalHeader.tsx"
+    },
+    "./portal-button": {
+      "types": "./src/components/PortalButton.tsx",
+      "default": "./src/components/PortalButton.tsx"
+    },
+    "./styles": "./globals.css",
+    "./config": "./tailwind.config.ts"
+  },
+  "files": [
+    "src",
+    "globals.css",
+    "tailwind.config.ts"
+  ],
+  "dependencies": {
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "tailwindcss": "^3.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.0.0",
+    "@types/react-dom": "^18.0.0"
+  }
+}

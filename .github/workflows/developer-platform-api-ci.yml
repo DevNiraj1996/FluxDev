@@ -1,0 +1,37 @@
+name: Developer Platform API CI
+
+on:
+  push:
+    paths:
+      - developer-platform-api/**
+      - .github/workflows/developer-platform-api-ci.yml
+  pull_request:
+    paths:
+      - developer-platform-api/**
+      - .github/workflows/developer-platform-api-ci.yml
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: developer-platform-api
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: developer-platform-api/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build

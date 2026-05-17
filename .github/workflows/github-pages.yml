@@ -1,0 +1,146 @@
+name: GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - developer-portal/**
+      - recruiter-portal/**
+      - shared-ui-lib/**
+      - .github/workflows/github-pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.2
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: pnpm
+          cache-dependency-path: |
+            developer-portal/pnpm-lock.yaml
+            recruiter-portal/pnpm-lock.yaml
+
+      - name: Install developer portal dependencies
+        working-directory: developer-portal
+        run: pnpm install --frozen-lockfile
+
+      - name: Build developer portal
+        working-directory: developer-portal
+        env:
+          NEXT_EXPORT: "true"
+          NEXT_PUBLIC_BASE_PATH: /developer-portal
+        run: pnpm run build
+
+      - name: Install recruiter portal dependencies
+        working-directory: recruiter-portal
+        run: pnpm install --frozen-lockfile
+
+      - name: Build recruiter portal
+        working-directory: recruiter-portal
+        env:
+          NEXT_EXPORT: "true"
+          NEXT_PUBLIC_BASE_PATH: /recruiter-portal
+        run: pnpm run build
+
+      - name: Assemble Pages artifact
+        run: |
+          rm -rf pages-site
+          mkdir -p pages-site/developer-portal pages-site/recruiter-portal
+          cp -R developer-portal/out/. pages-site/developer-portal/
+          cp -R recruiter-portal/out/. pages-site/recruiter-portal/
+          cat > pages-site/index.html <<'EOF'
+          <!doctype html>
+          <html lang="en">
+            <head>
+              <meta charset="utf-8" />
+              <meta name="viewport" content="width=device-width, initial-scale=1" />
+              <title>Developer Recruiter Platform</title>
+              <style>
+                :root { color-scheme: light; }
+                body {
+                  margin: 0;
+                  min-height: 100vh;
+                  display: grid;
+                  place-items: center;
+                  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+                  background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
+                  color: #0f172a;
+                }
+                main {
+                  width: min(720px, calc(100vw - 32px));
+                  background: rgba(255, 255, 255, 0.9);
+                  border: 1px solid #e2e8f0;
+                  border-radius: 24px;
+                  padding: 32px;
+                  box-shadow: 0 24px 80px rgba(15, 23, 42, 0.12);
+                }
+                h1 { margin: 0 0 12px; font-size: clamp(2rem, 4vw, 3.25rem); }
+                p { margin: 0 0 24px; line-height: 1.7; color: #334155; }
+                .links { display: flex; flex-wrap: wrap; gap: 12px; }
+                a {
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  padding: 12px 18px;
+                  border-radius: 999px;
+                  text-decoration: none;
+                  font-weight: 700;
+                }
+                .primary { background: #0f172a; color: white; }
+                .secondary { background: white; color: #0f172a; border: 1px solid #cbd5e1; }
+              </style>
+            </head>
+            <body>
+              <main>
+                <h1>Developer Recruiter Platform</h1>
+                <p>Choose a portal below. Each app is published as a static GitHub Pages build from this repository.</p>
+                <div class="links">
+                  <a class="primary" href="./developer-portal/">Open Developer Portal</a>
+                  <a class="secondary" href="./recruiter-portal/">Open Recruiter Portal</a>
+                </div>
+              </main>
+            </body>
+          </html>
+          EOF
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages-site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

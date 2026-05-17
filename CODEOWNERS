@@ -1,0 +1,17 @@
+# Default owners for this workspace
+* @your-github-org/platform-team
+
+# Frontend portals
+/developer-portal/ @your-github-org/frontend-dev-portal
+/recruiter-portal/ @your-github-org/frontend-recruiter
+/admin-dashboard/ @your-github-org/frontend-admin
+
+# Backend API
+/developer-platform-api/ @your-github-org/backend-platform
+
+# Shared library
+/shared-ui-lib/ @your-github-org/frontend-platform
+
+# Documentation and automation
+/docs/ @your-github-org/platform-team
+/.github/ @your-github-org/platform-team
